@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scope the `checkstyle` hook to `\.java$`. It was declared `types: [text]`, so it was handed every staged text file — markdown, YAML, shell — and would have linted them as Java once it started passing filenames through
 - Cache the checkstyle jar per version (`checkstyle-<version>.jar`) instead of as a single `checkstyle.jar`, so changing `-v` no longer silently reuses the previously downloaded version
 - Run the `checkstyle` hook with `require_serial: true`, so concurrent pre-commit batches cannot race on downloading the jar
-- Bump the upstream `pre-commit/pre-commit-hooks` rev this repo uses to lint itself from `v2.5.0` to `v3.4.0`
+- Bump the upstream `pre-commit/pre-commit-hooks` rev this repo uses to lint itself from `v2.5.0` to `v5.0.0`. All nine configured hooks still exist and pass. `check-executables-have-shebangs`, `end-of-file-fixer` and `trailing-whitespace` now declare `minimum_pre_commit_version: 3.2.0`, so contributors on an older `pre-commit` need to upgrade it
 
 ### Fixed
 
