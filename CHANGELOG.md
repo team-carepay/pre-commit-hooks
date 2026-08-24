@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-08-24
+
 ### Changed
 
 - **Breaking:** Require `-c` on the `checkstyle` hook. Checkstyle cannot run without a configuration, so the hook now fails with a message pointing at the `args:` line to add, rather than passing silently
@@ -81,7 +83,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add the `check-jira-issue`, `prepend-jira-issue` and `checkstyle` hooks
 
-[Unreleased]: https://github.com/team-carepay/pre-commit-hooks/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/team-carepay/pre-commit-hooks/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/team-carepay/pre-commit-hooks/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/team-carepay/pre-commit-hooks/compare/v1.3.1...v2.0.0
 [1.3.1]: https://github.com/team-carepay/pre-commit-hooks/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/team-carepay/pre-commit-hooks/compare/v1.2.0...v1.3.0
