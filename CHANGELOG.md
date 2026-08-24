@@ -9,10 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Require `-c` on the `checkstyle` hook. Checkstyle cannot run without a configuration, so the hook now fails with a message pointing at the `args:` line to add, rather than passing silently. All 33 repositories that declare the hook already pass it
+- Default the `checkstyle` version to `13.3.0`, matching the `checkstyle` toolVersion in `carepay-gradle-plugins`, up from `8.41.1` (March 2021), which aborts with a parser error on records, sealed types and unnamed variables. No repository overrides the version with `-v`, and none was reaching the jar at all, so nothing depended on 8.41.1. `checkstyle-1.0.xml` and `checkstyle-1.1.xml`, between them pinned by most consumers, both still load under 13.3.0. Pin the old version with `args: [ -v, 8.41.1 ]`
+- Scope the `checkstyle` hook to `\.java$`. It was declared `types: [text]`, so it was handed every staged text file — markdown, YAML, shell — and would have linted them as Java once it started passing filenames through
+- Cache the checkstyle jar per version (`checkstyle-<version>.jar`) instead of as a single `checkstyle.jar`, so changing `-v` no longer silently reuses the previously downloaded version
+- Run the `checkstyle` hook with `require_serial: true`, so concurrent pre-commit batches cannot race on downloading the jar
 - Bump the upstream `pre-commit/pre-commit-hooks` rev this repo uses to lint itself from `v2.5.0` to `v3.4.0`
 
 ### Fixed
 
+- **Fix the `checkstyle` hook, which linted nothing.** The script collected the config and the staged filenames into `$@` and then ran `java -jar checkstyle.jar --help`, so it printed checkstyle's usage text, exited 0 and reported `Passed` on every commit in every repository that declared it. It now runs `java -jar checkstyle.jar -c <config> <files>`
+- Accept an `http(s)://` config for `checkstyle` by downloading it, as `detekt` already does. The checkstyle CLI resolves `-c` as a filesystem path or classloader resource, so the URL every CarePay repo passes could never have been read directly
+- Fail the `checkstyle` hook when the jar or the config cannot be downloaded, instead of continuing with a half-written or empty file
 - Fix this repo's own `.pre-commit-config.yaml`, which referred to the upstream hooks repository over `git://`. GitHub disabled that protocol in January 2022, so the clone hung and none of the nine configured hooks ran for contributors
 - Add the missing final newline to `.editorconfig`, the first thing the restored `end-of-file-fixer` hook caught
 
