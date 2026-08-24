@@ -7,14 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-08-24
+
 ### Changed
 
-- Bump the upstream `pre-commit/pre-commit-hooks` rev this repo uses to lint itself from `v2.5.0` to `v3.4.0`
+- Default the `checkstyle` version to `13.3.0`, up from `8.41.1`, which cannot parse records or sealed types. The jar is now cached per version, so `args: [ -v, 8.41.1 ]` pins the old one
+- Scope the `checkstyle` hook to `.java` files, require `-c`, and run it serially
+- Bump the upstream `pre-commit/pre-commit-hooks` rev this repo lints itself with from `v2.5.0` to `v5.0.0`, which needs `pre-commit` 3.2.0 or newer
 
 ### Fixed
 
-- Fix this repo's own `.pre-commit-config.yaml`, which referred to the upstream hooks repository over `git://`. GitHub disabled that protocol in January 2022, so the clone hung and none of the nine configured hooks ran for contributors
-- Add the missing final newline to `.editorconfig`, the first thing the restored `end-of-file-fixer` hook caught
+- Fix the `checkstyle` hook, which ran `checkstyle --help` and so reported `Passed` on every commit without linting anything. It now downloads an `http(s)://` config, as `detekt` does, and fails when a download fails
+- Fix this repo's own `.pre-commit-config.yaml`, which reached the upstream hooks over `git://` — disabled by GitHub in 2022, so none of its hooks ran
+- Add the missing final newline to `.editorconfig`
 
 ## [2.0.0] - 2026-08-20
 
@@ -73,7 +78,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add the `check-jira-issue`, `prepend-jira-issue` and `checkstyle` hooks
 
-[Unreleased]: https://github.com/team-carepay/pre-commit-hooks/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/team-carepay/pre-commit-hooks/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/team-carepay/pre-commit-hooks/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/team-carepay/pre-commit-hooks/compare/v1.3.1...v2.0.0
 [1.3.1]: https://github.com/team-carepay/pre-commit-hooks/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/team-carepay/pre-commit-hooks/compare/v1.2.0...v1.3.0
