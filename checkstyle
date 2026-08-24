@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
 BASEDIR="$(dirname "$0")"
-CHECKSTYLE_VERSION="8.41.1"
+CHECKSTYLE_VERSION="13.3.0"
+CONFIG=""
 
 POSITIONAL=()
 while [[ $# -gt 0 ]]
@@ -14,6 +15,11 @@ do
     shift # past argument
     shift # past value
     ;;
+    -c|--config)
+    CONFIG="$2"
+    shift # past argument
+    shift # past value
+    ;;
     *) # unknown option
     POSITIONAL+=("$1") # save it in an array for later
     shift
@@ -23,16 +29,43 @@ done
 
 set -- "${POSITIONAL[@]}" # restore positional parameters
 
-printf "Using checkstyle version $CHECKSTYLE_VERSION\n"
-
-if [[ ! -f "$BASEDIR/checkstyle.jar" ]]; then
-  if [[ $CHECKSTYLE_VERSION == "latest" ]]; then
-    curl -sL -o "$BASEDIR/checkstyle.jar" $(curl -s https://api.github.com/repos/checkstyle/checkstyle/releases/latest | jq -r '.assets[]|select(.name | test("checkstyle.+\\.jar"))|.browser_download_url')
-  else
-    curl -sL -o "$BASEDIR/checkstyle.jar" "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-$CHECKSTYLE_VERSION/checkstyle-${CHECKSTYLE_VERSION}-all.jar"
-  fi
+if [[ $# -eq 0 ]]; then
+  exit 0 # nothing staged for us to check
 fi
 
-set -x
-java -jar "$BASEDIR/checkstyle.jar" --help
-set +x
+if [[ -z $CONFIG ]]; then
+  printf "checkstyle: no config given. Add it to .pre-commit-config.yaml, e.g.\n" 1>&2
+  printf "  args: [ -c, https://carepaydev.bitbucket.io/checkstyle-1.2.xml ]\n" 1>&2
+  exit 1
+fi
+
+printf "Using checkstyle version $CHECKSTYLE_VERSION\n"
+
+JAR="$BASEDIR/checkstyle-$CHECKSTYLE_VERSION.jar"
+
+download() { # url, destination -- downloaded via a temp file so a failed curl leaves no half-file behind
+  curl -fsSL -o "$2.tmp" "$1" && mv "$2.tmp" "$2" && return 0
+  rm -f "$2.tmp"
+  printf "checkstyle: failed to download $1\n" 1>&2
+  return 1
+}
+
+if [[ ! -f $JAR ]]; then
+  if [[ $CHECKSTYLE_VERSION == "latest" ]]; then
+    URL=$(curl -fsSL https://api.github.com/repos/checkstyle/checkstyle/releases/latest | jq -r '.assets[]|select(.name | test("checkstyle.+\\.jar"))|.browser_download_url')
+  else
+    URL="https://github.com/checkstyle/checkstyle/releases/download/checkstyle-$CHECKSTYLE_VERSION/checkstyle-${CHECKSTYLE_VERSION}-all.jar"
+  fi
+  download "$URL" "$JAR" || exit 1
+fi
+
+if [[ $CONFIG == http://* ]] || [[ $CONFIG == https://* ]]; then
+  # configs are versioned by filename, so a downloaded one is cached and never refetched
+  CACHED="$BASEDIR/$(basename "$CONFIG")"
+  if [[ ! -f $CACHED ]]; then
+    download "$CONFIG" "$CACHED" || exit 1
+  fi
+  CONFIG="$CACHED"
+fi
+
+java -jar "$JAR" -c "$CONFIG" "$@"
