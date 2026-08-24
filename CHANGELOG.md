@@ -9,8 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.1.0] - 2026-08-24
 
-## [2.1.0] - 2026-08-24
-
 ### Changed
 
 - Default the `checkstyle` version to `13.3.0`, up from `8.41.1`, which cannot parse records or sealed types. The jar is now cached per version, so `args: [ -v, 8.41.1 ]` pins the old one
