@@ -66,11 +66,24 @@ Arguments (a flag beats the environment variable, which beats the default):
   Used to specify JIRA hostname. Default is `jira.atlassian.com`
 
 ## checkstyle
-Downloads the checkstyle jar next to the hook scripts. Receives the changed filenames, and is intended to check them. Any arguments passed will be added to the checkstyle command line.
+Downloads the checkstyle jar next to the hook scripts and runs it over the
+staged `.java` files. Any arguments other than the ones below are added to the
+checkstyle command line.
+
+`-c` is required — checkstyle cannot run without a configuration, so the hook
+fails with a message instead of passing silently when it is missing.
 
 Arguments:
-* `-c \<config-file>`
-  Intended to specify the location of the config file.
+* `-c / --config \<config-file>`
+  Location of the config file, either a path or an `http(s)://` URL. A URL is
+  downloaded next to the hook scripts and cached under its own filename, so
+  point at a versioned config (`checkstyle-1.2.xml`) rather than one that
+  changes in place.
+* `-v \<version>`
+  Checkstyle version to download. Defaults to `13.3.0`, matching the
+  `checkstyle` toolVersion in `carepay-gradle-plugins`. `latest` resolves the
+  newest release from the GitHub API. Versions before 10 cannot parse records,
+  sealed types or unnamed variables and abort on modern sources.
 
 ## detekt
 Downloads the detekt CLI and runs it over the project's Kotlin sources. Any arguments other than the ones below are added to the detekt commandline.
@@ -116,10 +129,10 @@ default_install_hook_types: [pre-commit, commit-msg]
 
 repos:
   - repo: git@github.com:team-carepay/pre-commit-hooks
-    rev: v2.0.0
+    rev: v2.1.0
     hooks:
       - id: checkstyle
-        args: [ -c, https://carepaydev.bitbucket.io/checkstyle-1.1.xml ]
+        args: [ -c, https://carepaydev.bitbucket.io/checkstyle-1.2.xml ]
       - id: check-jira-issue
         args: [ --host, carepay.atlassian.net ]
       - id: append-jira-issue

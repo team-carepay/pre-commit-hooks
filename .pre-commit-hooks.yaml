@@ -19,7 +19,8 @@
   entry: checkstyle
   language: script
   pass_filenames: true
-  types: [text]
+  files: \.java$
+  require_serial: true
 - id: detekt
   name: detekt
   description: detekt
