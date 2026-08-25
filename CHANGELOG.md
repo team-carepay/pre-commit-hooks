@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-08-25
+
+### Removed
+
+- Remove the bundled `checkstyle-1.0.xml`, `checkstyle-1.1.xml`, `detekt-1.0.yml` and `detekt-1.1.yml` configs. They were byte-identical to the copies served at `carepaydev.bitbucket.io` and nothing referenced them. The two `detekt` files were unreachable — the hook always reads `detekt.yml`. The two `checkstyle` files were reachable only by filename collision with the hook's download cache, so `-c https://carepaydev.bitbucket.io/checkstyle-1.0.xml` (or `-1.1.xml`) silently used the bundled copy and never fetched the remote; it now downloads like any other config
+
 ## [2.1.0] - 2026-08-24
 
 ### Changed
@@ -78,7 +84,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add the `check-jira-issue`, `prepend-jira-issue` and `checkstyle` hooks
 
-[Unreleased]: https://github.com/team-carepay/pre-commit-hooks/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/team-carepay/pre-commit-hooks/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/team-carepay/pre-commit-hooks/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/team-carepay/pre-commit-hooks/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/team-carepay/pre-commit-hooks/compare/v1.3.1...v2.0.0
 [1.3.1]: https://github.com/team-carepay/pre-commit-hooks/compare/v1.3.0...v1.3.1
